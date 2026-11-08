@@ -57,6 +57,32 @@ class DynamicPrescriptionHistoryItem {
   }
 }
 
+({List<DynamicPrescriptionHistoryItem> items, String countText})
+searchPrescriptionHistory(
+  List<DynamicPrescriptionHistoryItem> items,
+  String query,
+) {
+  final code = _normalizePrescriptionCode(query);
+  if (items.isEmpty || code.isEmpty) {
+    return (items: items, countText: _historyCountText(items.length));
+  }
+  final matches = items
+      .where((item) => _normalizePrescriptionCode(item.code).contains(code))
+      .toList(growable: false);
+  return (
+    items: matches,
+    countText: '${matches.length} of ${items.length} prescriptions found',
+  );
+}
+
+String _normalizePrescriptionCode(String value) =>
+    value.trim().replaceAll(' ', '').toLowerCase();
+
+String _historyCountText(int count) {
+  if (count == 0) return '';
+  return count == 1 ? '1 prescription found' : '$count prescriptions found';
+}
+
 /// Builder-owned state. A History sheet always starts with a fresh list and
 /// selection. Loading copies content; it never adopts the source's identity.
 class DynamicHistoryController extends ChangeNotifier {
@@ -77,12 +103,7 @@ class DynamicHistoryController extends ChangeNotifier {
   String listError = '', applyError = '';
   bool loading = false, applying = false, _disposed = false;
   int _listVersion = 0, _applyVersion = 0;
-  String get countText =>
-      items.isEmpty
-          ? ''
-          : items.length == 1
-          ? '1 prescription found'
-          : '${items.length} prescriptions found';
+  String get countText => _historyCountText(items.length);
   bool get canLoad => !loading && !applying && selected != null;
   bool get hasData =>
       review.clinical.vitals != null && !review.clinical.vitals!.isEmpty ||
@@ -136,6 +157,12 @@ class DynamicHistoryController extends ChangeNotifier {
   void select(DynamicPrescriptionHistoryItem item) {
     if (_disposed || loading || applying || !items.contains(item)) return;
     selected = item;
+    _notify();
+  }
+
+  void clearSelection() {
+    if (_disposed || applying || selected == null) return;
+    selected = null;
     _notify();
   }
 

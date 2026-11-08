@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/app_theme.dart';
-import '../../core/privacy_policy_link.dart';
 
 const _loginSystemBars = SystemUiOverlayStyle(
   statusBarColor: DocColors.primary,

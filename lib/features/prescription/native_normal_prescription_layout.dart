@@ -613,6 +613,10 @@ class NativeNormalPrescriptionLayout extends StatelessWidget {
                           'No Prescription Found',
                           key: Key('rx_no_prescription'),
                           textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.bold,
+                          ),
                         )
                         : Align(
                           alignment: Alignment.center,

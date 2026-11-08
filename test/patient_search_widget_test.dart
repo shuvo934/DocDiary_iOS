@@ -393,6 +393,7 @@ void main() {
     'dynamic patient card opens fresh preview-only history and selected prescription preview',
     (t) async {
       final h = PatientSearchHarness(), platform = FakeDynamicPreviewPlatform();
+      h.historyRecords[1]['rvm_code'] = 'RX-26 00099';
       await _host(t, h, platform: platform);
       await _tap(t, 'patient_search_prescription_11');
       expect(
@@ -408,6 +409,19 @@ void main() {
         isNull,
       );
       await _tap(t, 'patient_search_history_option_599_1');
+      final search = find.byKey(const Key('dy_field_history_code_search'));
+      await t.enterText(search, ' rx-2 6 00099 ');
+      t.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await t.pumpAndSettle();
+      expect(find.text('1 of 3 prescriptions found'), findsOneWidget);
+      expect(find.text('2600107'), findsNothing);
+      final preview = find.byKey(const Key('dy_action_PREVIEW'));
+      expect(t.getRect(preview).bottom, lessThanOrEqualTo(552));
+      expect(t.widget<ElevatedButton>(preview).onPressed, isNull);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      t.view.resetViewInsets();
+      await t.pumpAndSettle();
+      await _tap(t, 'patient_search_history_option_599_0');
       await _capture(t, 'patient_prescription_history');
       await _tap(t, 'dy_action_PREVIEW');
       expect(find.byType(NativeDynamicPreviewScreen), findsOneWidget);
@@ -422,6 +436,7 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       await _tap(t, 'patient_search_prescription_11');
+      expect(t.widget<TextField>(search).controller!.text, isEmpty);
       expect(
         t
             .widget<ElevatedButton>(find.byKey(const Key('dy_action_PREVIEW')))
@@ -447,10 +462,13 @@ void main() {
       await _host(t, h);
       await _tap(t, 'patient_search_prescription_11');
       expect(find.text('History unavailable'), findsOneWidget);
+      final search = find.byKey(const Key('dy_field_history_code_search'));
+      expect(t.widget<TextField>(search).enabled, isFalse);
       h.failHistory = false;
       h.historyRecords = [];
       await _tap(t, 'patient_search_history_retry');
       expect(find.text('No prescription history found'), findsOneWidget);
+      expect(t.widget<TextField>(search).enabled, isFalse);
       expect(
         t
             .widget<ElevatedButton>(find.byKey(const Key('dy_action_PREVIEW')))

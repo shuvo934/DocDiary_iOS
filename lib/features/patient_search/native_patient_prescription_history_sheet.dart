@@ -4,6 +4,7 @@ import '../../core/failure.dart';
 import '../dynamic_prescription/dynamic_history_models.dart';
 import '../dynamic_prescription/native_dynamic_builder_icons.dart';
 import '../dynamic_prescription/native_dynamic_history_item_tile.dart';
+import '../dynamic_prescription/native_dynamic_history_search_field.dart';
 import '../dynamic_prescription/native_dynamic_rx_controls.dart';
 import '../dynamic_prescription/native_dynamic_rx_icons.dart';
 
@@ -22,6 +23,7 @@ class NativePatientPrescriptionHistorySheet extends StatefulWidget {
 
 class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
   final _scroll = ScrollController();
+  final _search = TextEditingController();
   List<DynamicPrescriptionHistoryItem> _items = const [];
   String? _selected;
   String _error = '';
@@ -63,10 +65,18 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
     }
   }
 
+  void _preview() {
+    final id = _selected;
+    if (_loading || _delivered || id == null) return;
+    _delivered = true;
+    Navigator.pop(context, id);
+  }
+
   @override
   void dispose() {
     ++_version;
     _scroll.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -74,6 +84,8 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
   Widget build(BuildContext context) {
     final m = DynamicRxMetrics(context);
     final enabled = !_loading && !_delivered && _selected != null;
+    final hasHistory = _items.isNotEmpty;
+    final results = searchPrescriptionHistory(_items, _search.text);
     return Material(
       key: const Key('patient_search_history_sheet'),
       color: Colors.white,
@@ -81,6 +93,9 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
+        minimum: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           children: [
             ColoredBox(
@@ -156,15 +171,25 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_items.isNotEmpty)
+                    if (results.countText.isNotEmpty)
                       Text(
-                        '${_items.length} ${_items.length == 1 ? 'prescription' : 'prescriptions'} found',
+                        results.countText,
                         style: m.text(
                           8,
                           weight: FontWeight.w500,
                           color: DynamicRxColors.secondary,
                         ),
                       ),
+                    SizedBox(height: m.d(6)),
+                    NativeDynamicHistorySearchField(
+                      controller: _search,
+                      enabled:
+                          !_loading &&
+                          !_delivered &&
+                          _error.isEmpty &&
+                          hasHistory,
+                      onChanged: (_) => setState(() => _selected = null),
+                    ),
                     SizedBox(height: m.d(6)),
                     Expanded(
                       child:
@@ -200,7 +225,7 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
                                   ),
                                 ),
                               )
-                              : _items.isEmpty
+                              : results.items.isEmpty
                               ? Center(
                                 child: SingleChildScrollView(
                                   child: Column(
@@ -216,7 +241,9 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
                                       ),
                                       SizedBox(height: m.d(8)),
                                       Text(
-                                        'No prescription history found',
+                                        hasHistory
+                                            ? 'No matching prescription found'
+                                            : 'No prescription history found',
                                         textAlign: TextAlign.center,
                                         style: m.text(
                                           9,
@@ -225,7 +252,9 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
                                       ),
                                       SizedBox(height: m.d(3)),
                                       Text(
-                                        'This patient has no previous prescription.',
+                                        hasHistory
+                                            ? 'Try another prescription code or clear the search field.'
+                                            : 'This patient has no previous prescription.',
                                         textAlign: TextAlign.center,
                                         style: m.text(
                                           7,
@@ -238,24 +267,22 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
                               )
                               : ListView.builder(
                                 controller: _scroll,
-                                itemCount: _items.length,
-                                itemBuilder:
-                                    (_, index) => NativeDynamicHistoryItemTile(
-                                      item: _items[index],
-                                      index: index,
-                                      isSelected:
-                                          _selected == _items[index].rvmId,
-                                      keyPrefix:
-                                          'patient_search_history_option',
-                                      onTap:
-                                          _delivered
-                                              ? null
-                                              : () => setState(
-                                                () =>
-                                                    _selected =
-                                                        _items[index].rvmId,
-                                              ),
-                                    ),
+                                itemCount: results.items.length,
+                                itemBuilder: (_, index) {
+                                  final item = results.items[index];
+                                  return NativeDynamicHistoryItemTile(
+                                    item: item,
+                                    index: index,
+                                    isSelected: _selected == item.rvmId,
+                                    keyPrefix: 'patient_search_history_option',
+                                    onTap:
+                                        _delivered
+                                            ? null
+                                            : () => setState(
+                                              () => _selected = item.rvmId,
+                                            ),
+                                  );
+                                },
                               ),
                     ),
                   ],
@@ -269,13 +296,7 @@ class _HistoryState extends State<NativePatientPrescriptionHistorySheet> {
                 opacity: enabled ? 1 : .45,
                 child: NativeDynamicRxButton(
                   label: 'PREVIEW',
-                  onPressed:
-                      enabled
-                          ? () {
-                            _delivered = true;
-                            Navigator.pop(context, _selected);
-                          }
-                          : null,
+                  onPressed: enabled ? _preview : null,
                 ),
               ),
             ),

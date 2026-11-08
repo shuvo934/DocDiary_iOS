@@ -48,6 +48,7 @@ Future<void> _host(
   WidgetTester tester,
   DynamicHistoryController c, {
   Size size = const Size(393, 852),
+  ValueChanged<String>? onPreview,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -66,7 +67,13 @@ Future<void> _host(
               (context) => TextButton(
                 key: const Key('open_history'),
                 onPressed:
-                    () => unawaited(showNativeDynamicHistorySheet(context, c)),
+                    () => unawaited(
+                      showNativeDynamicHistorySheet(
+                        context,
+                        c,
+                        onPreview: onPreview,
+                      ),
+                    ),
                 child: const Text('Open'),
               ),
         ),
@@ -113,6 +120,9 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 
 void main() {
+  final search = find.byKey(const Key('dy_field_history_code_search'));
+  final preview = find.byKey(const Key('dy_action_PREVIEW'));
+  final load = find.byKey(const Key('dy_action_LOAD TO CURRENT RX'));
   setUpAll(_fonts);
   late DynamicReviewDraftFixture f;
   late DynamicTemplateController t;
@@ -194,10 +204,74 @@ void main() {
     },
   );
   testWidgets(
+    'live code search clears selection and enables preview only after reselection',
+    (tester) async {
+      String? previewId;
+      await _host(
+        tester,
+        c,
+        size: const Size(320, 640),
+        onPreview: (id) => previewId = id,
+      );
+      await _tap(tester, 'dy_history_option_600_0');
+      expect(tester.widget<ElevatedButton>(preview).onPressed, isNotNull);
+
+      await tester.enterText(search, ' 0 0 0 9 ');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3 prescriptions found'), findsOneWidget);
+      expect(find.text('2600107'), findsNothing);
+      expect(tester.getRect(load).bottom, lessThanOrEqualTo(360));
+      expect(tester.widget<ElevatedButton>(load).onPressed, isNull);
+      expect(tester.widget<ElevatedButton>(preview).onPressed, isNull);
+      expect(tester.takeException(), isNull);
+
+      await _tap(tester, 'dy_history_option_599_0');
+      expect(c.selected?.rvmId, '599');
+      await tester.enterText(search, '00099');
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 3 prescriptions found'), findsOneWidget);
+      expect(tester.widget<ElevatedButton>(preview).onPressed, isNull);
+
+      await tester.enterText(search, 'Another Clinician');
+      await tester.pumpAndSettle();
+      expect(find.text('0 of 3 prescriptions found'), findsOneWidget);
+      expect(find.text('No matching prescription found'), findsOneWidget);
+      expect(
+        find.text('Try another prescription code or clear the search field.'),
+        findsOneWidget,
+      );
+      await _tap(tester, 'dy_history_code_clear');
+      expect(find.text('3 prescriptions found'), findsOneWidget);
+      expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+
+      await tester.enterText(search, '00098');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(of: search, matching: find.byType(EditableText)),
+            )
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+      expect(tester.widget<ElevatedButton>(preview).onPressed, isNull);
+      expect(reads, 1);
+      await _tap(tester, 'dy_history_option_598_0');
+      await _tap(tester, 'dy_action_PREVIEW');
+      expect(previewId, '598');
+      expect(applies, 0);
+    },
+  );
+  testWidgets(
     'native empty history shows the original icon/message and no enabled actions',
     (tester) async {
       emptyList = true;
       await _host(tester, c);
+      expect(tester.widget<TextField>(search).enabled, isFalse);
       expect(find.text('No prescription history found'), findsOneWidget);
       expect(
         find.text('This patient has no previous prescription.'),
@@ -221,6 +295,9 @@ void main() {
     tester,
   ) async {
     await _host(tester, c);
+    await tester.enterText(search, '0107');
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 3 prescriptions found'), findsOneWidget);
     await _tap(tester, 'dy_history_option_600_0');
     await _tap(tester, 'dy_action_LOAD TO CURRENT RX');
     expect(find.byType(NativeDynamicHistorySheet), findsNothing);
@@ -288,6 +365,7 @@ void main() {
       await tester.tap(find.byKey(const Key('dy_action_LOAD TO CURRENT RX')));
       await tester.pump();
       expect(c.applying, isTrue);
+      expect(tester.widget<TextField>(search).enabled, isFalse);
       expect(
         tester
             .widget<IconButton>(find.byKey(const Key('dy_history_close')))

@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'dynamic_history_models.dart';
-import 'native_dynamic_history_item_tile.dart';
 import 'native_dynamic_builder_icons.dart';
+import 'native_dynamic_history_item_tile.dart';
+import 'native_dynamic_history_search_field.dart';
 import 'native_dynamic_rx_controls.dart';
 import 'native_dynamic_rx_icons.dart';
 
@@ -23,6 +24,7 @@ class NativeDynamicHistorySheet extends StatefulWidget {
 
 class _HistorySheetState extends State<NativeDynamicHistorySheet> {
   final _scroll = ScrollController();
+  final _search = TextEditingController();
   bool _confirming = false;
   bool _resultDelivered = false;
   DynamicHistoryController get c => widget.controller;
@@ -180,18 +182,18 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
       ),
     ),
   );
-  Widget _row(
-    DynamicPrescriptionHistoryItem item,
-    int index,
-    DynamicRxMetrics m,
-  ) => NativeDynamicHistoryItemTile(
-    item: item,
-    index: index,
-    isSelected: item.rvmId == c.selected?.rvmId,
-    onTap: c.applying ? null : () => c.select(item),
-  );
+  Widget _row(DynamicPrescriptionHistoryItem item, int index) =>
+      NativeDynamicHistoryItemTile(
+        item: item,
+        index: index,
+        isSelected: item.rvmId == c.selected?.rvmId,
+        onTap: c.applying ? null : () => c.select(item),
+      );
 
-  Widget _contents(DynamicRxMetrics m) {
+  Widget _contents(
+    DynamicRxMetrics m,
+    List<DynamicPrescriptionHistoryItem> items,
+  ) {
     if (c.loading) return const SizedBox.shrink();
     if (c.listError.isNotEmpty) {
       return Center(
@@ -233,7 +235,8 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
         ),
       );
     }
-    if (c.items.isEmpty) {
+    if (items.isEmpty) {
+      final hasHistory = c.items.isNotEmpty;
       return Center(
         child: SingleChildScrollView(
           child: Padding(
@@ -251,13 +254,17 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
                 ),
                 SizedBox(height: m.d(8)),
                 Text(
-                  'No prescription history found',
+                  hasHistory
+                      ? 'No matching prescription found'
+                      : 'No prescription history found',
                   textAlign: TextAlign.center,
                   style: m.text(9, weight: FontWeight.w600),
                 ),
                 SizedBox(height: m.d(3)),
                 Text(
-                  'This patient has no previous prescription.',
+                  hasHistory
+                      ? 'Try another prescription code or clear the search field.'
+                      : 'This patient has no previous prescription.',
                   textAlign: TextAlign.center,
                   style: m.text(7, color: DynamicRxColors.secondary),
                 ),
@@ -275,8 +282,8 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
           key: const Key('dy_history_list'),
           controller: _scroll,
           padding: EdgeInsets.only(bottom: m.d(8)),
-          itemCount: c.items.length,
-          itemBuilder: (_, index) => _row(c.items[index], index, m),
+          itemCount: items.length,
+          itemBuilder: (_, index) => _row(items[index], index),
         ),
       ),
     );
@@ -287,6 +294,7 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
     listenable: c,
     builder: (context, _) {
       final m = DynamicRxMetrics(context);
+      final results = searchPrescriptionHistory(c.items, _search.text);
       return PopScope(
         canPop: !c.applying,
         child: Material(
@@ -302,9 +310,9 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (c.countText.isNotEmpty)
+                      if (results.countText.isNotEmpty)
                         Text(
-                          c.countText,
+                          results.countText,
                           style: m.text(
                             8,
                             weight: FontWeight.w500,
@@ -312,10 +320,20 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
                           ),
                         ),
                       SizedBox(height: m.d(6)),
+                      NativeDynamicHistorySearchField(
+                        controller: _search,
+                        enabled:
+                            !c.loading &&
+                            !c.applying &&
+                            c.listError.isEmpty &&
+                            c.items.isNotEmpty,
+                        onChanged: (_) => setState(c.clearSelection),
+                      ),
+                      SizedBox(height: m.d(6)),
                       Expanded(
                         child: Stack(
                           children: [
-                            Positioned.fill(child: _contents(m)),
+                            Positioned.fill(child: _contents(m, results.items)),
                             if (c.loading || c.applying)
                               const Center(
                                 child: CircularProgressIndicator(
@@ -374,6 +392,7 @@ class _HistorySheetState extends State<NativeDynamicHistorySheet> {
   @override
   void dispose() {
     _scroll.dispose();
+    _search.dispose();
     super.dispose();
   }
 }
@@ -392,6 +411,9 @@ Future<bool?> showNativeDynamicHistorySheet(
   builder:
       (context) => SafeArea(
         top: false,
+        minimum: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: SizedBox(
           height: math.max(
             0,
