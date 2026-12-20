@@ -127,10 +127,11 @@ class NativePatientSearchCard extends StatelessWidget {
     required this.onPrescription,
     required this.onProgress,
     required this.onAppointments,
+    this.showProgress = true,
     this.onCall,
   });
   final PatientSearchRow patient;
-  final bool dynamicMode;
+  final bool dynamicMode, showProgress;
   final VoidCallback? onPrescription, onProgress, onAppointments, onCall;
   @override
   Widget build(BuildContext context) {
@@ -278,27 +279,29 @@ class NativePatientSearchCard extends StatelessWidget {
                       weight: FontWeight.w600,
                     ),
                   ),
-                if (patient.progress > 0)
-                  pair(
-                    progress,
-                    button(
-                      'VIEW PROGRESS',
-                      onProgress,
-                      'patient_search_progress',
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: 3.0),
-                    child: Text(
-                      'No Progress Found',
-                      style: m.text(
-                        9,
-                        color: patientSearchText,
-                        weight: FontWeight.w600,
+                if (showProgress) ...[
+                  if (patient.progress > 0)
+                    pair(
+                      progress,
+                      button(
+                        'VIEW PROGRESS',
+                        onProgress,
+                        'patient_search_progress',
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3.0),
+                      child: Text(
+                        'No Progress Found',
+                        style: m.text(
+                          9,
+                          color: patientSearchText,
+                          weight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
+                ],
               ],
             ),
           ),

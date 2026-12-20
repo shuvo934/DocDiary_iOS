@@ -195,70 +195,71 @@ class NativeAppointmentTimelineCard extends StatelessWidget {
                           row.value('pfn_fee_name'),
                           style: appointmentText(9 * sdp, color: color),
                         ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child:
-                                  view.hasProgress
-                                      ? Row(
-                                        children: [
-                                          Text(
-                                            'HP ',
-                                            style: appointmentText(
-                                              9 * sdp,
-                                              weight: FontWeight.w600,
-                                              color: color,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.all(
-                                                Radius.circular(8),
+                        if (view.features.progress)
+                          Row(
+                            children: [
+                              Expanded(
+                                child:
+                                    view.hasProgress
+                                        ? Row(
+                                          children: [
+                                            Text(
+                                              'HP ',
+                                              style: appointmentText(
+                                                9 * sdp,
+                                                weight: FontWeight.w600,
+                                                color: color,
                                               ),
-                                              child: LinearProgressIndicator(
-                                                key: Key(
-                                                  'doctor_appointment_hp_$index',
+                                            ),
+                                            Expanded(
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.all(
+                                                  Radius.circular(8),
                                                 ),
-                                                value: row.progressFraction,
-                                                minHeight: 4 * sdp,
-                                                color: DocColors.greenSea,
-                                                backgroundColor: Colors.white,
+                                                child: LinearProgressIndicator(
+                                                  key: Key(
+                                                    'doctor_appointment_hp_$index',
+                                                  ),
+                                                  value: row.progressFraction,
+                                                  minHeight: 4 * sdp,
+                                                  color: DocColors.greenSea,
+                                                  backgroundColor: Colors.white,
+                                                ),
                                               ),
                                             ),
+                                            SizedBox(width: 4 * sdp),
+                                          ],
+                                        )
+                                        : Text(
+                                          'No Progress Found',
+                                          style: appointmentText(
+                                            9 * sdp,
+                                            weight: FontWeight.w600,
+                                            color: color,
                                           ),
-                                          SizedBox(width: 4 * sdp),
-                                        ],
-                                      )
-                                      : Text(
-                                        'No Progress Found',
-                                        style: appointmentText(
-                                          9 * sdp,
-                                          weight: FontWeight.w600,
-                                          color: color,
                                         ),
-                                      ),
-                            ),
-                            if (view.progressChecked)
-                              Padding(
-                                padding: EdgeInsets.only(right: 4 * sdp),
-                                child: Image.asset(
-                                  'assets/images/check_progress.png',
-                                  key: Key(
-                                    'doctor_appointment_progress_check_$index',
+                              ),
+                              if (view.progressChecked)
+                                Padding(
+                                  padding: EdgeInsets.only(right: 4 * sdp),
+                                  child: Image.asset(
+                                    'assets/images/check_progress.png',
+                                    key: Key(
+                                      'doctor_appointment_progress_check_$index',
+                                    ),
+                                    width: 11 * sdp,
+                                    height: 11 * sdp,
+                                    fit: BoxFit.contain,
+                                    semanticLabel: 'Progress added',
                                   ),
-                                  width: 11 * sdp,
-                                  height: 11 * sdp,
-                                  fit: BoxFit.contain,
-                                  semanticLabel: 'Progress added',
                                 ),
-                              ),
-                            if (view.showProgress)
-                              action(
-                                DoctorAppointmentAction.progress,
-                                view.progressLabel,
-                              ),
-                          ],
-                        ),
+                              if (view.showProgress)
+                                action(
+                                  DoctorAppointmentAction.progress,
+                                  view.progressLabel,
+                                ),
+                            ],
+                          ),
                         if (view.showHistory)
                           action(
                             DoctorAppointmentAction.history,

@@ -39,6 +39,7 @@ class _DoctorProgressScreenState extends State<DoctorProgressScreen>
   String _doctorName = '';
   int? _score;
   bool _invalid = false,
+      _featureEnabled = true,
       _foreground = true,
       _busy = true,
       _failed = false,
@@ -61,12 +62,15 @@ class _DoctorProgressScreenState extends State<DoctorProgressScreen>
   bool get _ready =>
       _current &&
       _foreground &&
+      _featureEnabled &&
       !_busy &&
       !_writing &&
       !_failed &&
       !_dialogs.isOpen;
   bool get _canAdd =>
-      !_completed && widget.seed.mayAdd(widget.repository.now());
+      _featureEnabled &&
+      !_completed &&
+      widget.seed.mayAdd(widget.repository.now());
   @override
   void initState() {
     super.initState();
@@ -136,6 +140,9 @@ class _DoctorProgressScreenState extends State<DoctorProgressScreen>
       recordLogin: false,
       isCurrent: () => _alive(operation),
     );
+    if (_alive(operation)) {
+      setState(() => _featureEnabled = profile.progressEnabled);
+    }
     widget.repository.guard(
       _session,
       profile,
@@ -466,6 +473,8 @@ class _DoctorProgressScreenState extends State<DoctorProgressScreen>
       message:
           _invalid
               ? 'Health progress is not available for this account.'
+              : !_featureEnabled
+              ? 'Health progress is disabled for this account.'
               : null,
       onBack: () => unawaited(_back()),
       onHistory: () => _tab(false),

@@ -25,6 +25,10 @@ class NormalPrescriptionRepository {
       appointments.guard(session, profile, current);
     }
     rxRequire(
+      profile.normalPrescriptionEnabled,
+      'Normal prescriptions are disabled for this account.',
+    );
+    rxRequire(
       seed.valid,
       'The patient for this prescription is no longer valid.',
     );

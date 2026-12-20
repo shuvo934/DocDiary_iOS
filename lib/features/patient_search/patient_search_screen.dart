@@ -154,6 +154,8 @@ class _PatientSearchState extends State<PatientSearchScreen>
     p.value('all_presc'),
     p.value('doc_head_flag'),
     p.value('deptd_id'),
+    p.normalPrescriptionEnabled.toString(),
+    p.progressEnabled.toString(),
   ].join('|');
 
   void _failure(Object failure) {
@@ -320,7 +322,7 @@ class _PatientSearchState extends State<PatientSearchScreen>
         'P_PH_ID': patient.historyId,
       };
       if (action == 'progress') {
-        if (patient.progress <= 0) return;
+        if (!profile.progressEnabled || patient.progress <= 0) return;
         await _push(
           DashboardRoute(
             DashboardModule.doctorHealthProgress,
@@ -351,6 +353,7 @@ class _PatientSearchState extends State<PatientSearchScreen>
           ),
         );
       } else if (_mode == PatientSearchMode.normal) {
+        if (!profile.normalPrescriptionEnabled) return;
         await _push(
           DashboardRoute(
             DashboardModule.doctorLegacyPrescription,
@@ -459,7 +462,11 @@ class _PatientSearchState extends State<PatientSearchScreen>
   @override
   Widget build(BuildContext context) {
     final m = DynamicRxMetrics(context),
-        dynamicMode = _mode == PatientSearchMode.dynamicPrescription;
+        dynamicMode = _mode == PatientSearchMode.dynamicPrescription,
+        showPrescription =
+            _profile != null &&
+            (dynamicMode || _profile!.normalPrescriptionEnabled),
+        showProgress = _profile?.progressEnabled ?? false;
     final rows =
         dynamicMode
             ? _rows
@@ -479,6 +486,7 @@ class _PatientSearchState extends State<PatientSearchScreen>
         }
       },
       child: NativePatientSearchShell(
+        title: showPrescription ? "Patient's Prescription" : 'Patient Search',
         compactHeader: dynamicMode,
         onBack: !_busy && !_opening ? () => Navigator.pop(context) : null,
         child: Stack(
@@ -666,7 +674,9 @@ class _PatientSearchState extends State<PatientSearchScreen>
                                   _busy
                                       ? const SizedBox.shrink()
                                       : Text(
-                                        "No Patient's Prescription Found",
+                                        showPrescription
+                                            ? "No Patient's Prescription Found"
+                                            : 'No Patient Found',
                                         style: m.text(
                                           12,
                                           color: const Color(0xff757575),
@@ -684,14 +694,15 @@ class _PatientSearchState extends State<PatientSearchScreen>
                                 (_, i) => NativePatientSearchCard(
                                   patient: rows[i],
                                   dynamicMode: dynamicMode,
+                                  showProgress: showProgress,
                                   onPrescription:
-                                      _ready
+                                      _ready && showPrescription
                                           ? () => unawaited(
                                             _open(rows[i], 'prescription'),
                                           )
                                           : null,
                                   onProgress:
-                                      _ready
+                                      _ready && showProgress
                                           ? () => unawaited(
                                             _open(rows[i], 'progress'),
                                           )

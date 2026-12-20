@@ -490,6 +490,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"MARKETING_VERSION[sdk=*]" = "$(FLUTTER_BUILD_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.techterrain.docdiary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -679,6 +680,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"MARKETING_VERSION[sdk=*]" = "$(FLUTTER_BUILD_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.techterrain.docdiary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -708,6 +710,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"MARKETING_VERSION[sdk=*]" = "$(FLUTTER_BUILD_NAME)";
 				PRODUCT_BUNDLE_IDENTIFIER = com.techterrain.docdiary;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

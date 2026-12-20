@@ -26,6 +26,12 @@ class DoctorProgressRepository {
     } else {
       appointments.guard(session, profile, current);
     }
+    if (!profile.progressEnabled) {
+      throw const AppFailure(
+        'Health progress is disabled for this account.',
+        kind: FailureKind.invalidData,
+      );
+    }
     if (!seed.valid ||
         (seed.appointment != null && seed.ownerDoctorId != profile.doctorId)) {
       throw const AppFailure(

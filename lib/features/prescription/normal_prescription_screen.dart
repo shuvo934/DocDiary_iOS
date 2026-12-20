@@ -47,6 +47,7 @@ class _NormalPrescriptionScreenState extends State<NormalPrescriptionScreen>
   String _doctorDepartmentId = '';
   bool _busy = true,
       _writing = false,
+      _featureEnabled = true,
       _foreground = true,
       _resumeAfterWrite = false,
       _unconfirmed = false,
@@ -62,6 +63,7 @@ class _NormalPrescriptionScreenState extends State<NormalPrescriptionScreen>
   bool get _ready =>
       _current &&
       _foreground &&
+      _featureEnabled &&
       !_busy &&
       !_writing &&
       !_unconfirmed &&
@@ -130,6 +132,9 @@ class _NormalPrescriptionScreenState extends State<NormalPrescriptionScreen>
       recordLogin: false,
       isCurrent: () => _alive(op),
     );
+    if (_alive(op)) {
+      setState(() => _featureEnabled = p.normalPrescriptionEnabled);
+    }
     widget.repository.guard(
       _session!,
       p,
@@ -757,7 +762,7 @@ class _NormalPrescriptionScreenState extends State<NormalPrescriptionScreen>
 
   Future<void> _back() async {
     if (_writing || _dialogs.isOpen) return;
-    if (_editing != null) {
+    if (_featureEnabled && _editing != null) {
       if (!_foreground ||
           !await _confirm(
             'Discard changes?',
@@ -791,9 +796,19 @@ class _NormalPrescriptionScreenState extends State<NormalPrescriptionScreen>
 
   @override
   Widget build(BuildContext context) {
-    final editor = _editing;
+    final editor = _featureEnabled ? _editing : null;
     Widget body =
-        editor == null
+        !_featureEnabled
+            ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Normal prescriptions are disabled for this account.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+            : editor == null
             ? NativeNormalPrescriptionLayout(
               seed: widget.seed,
               snapshot: _snapshot,
@@ -841,7 +856,9 @@ class _NormalPrescriptionScreenState extends State<NormalPrescriptionScreen>
               onSave: _submit,
               onCancel: _back,
             );
-    if (_error != null && (_snapshot != null || editor != null)) {
+    if (_featureEnabled &&
+        _error != null &&
+        (_snapshot != null || editor != null)) {
       body = Column(
         children: [
           Padding(

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/app_toast.dart';
-import 'package:url_launcher/url_launcher.dart';
+// import 'package:url_launcher/url_launcher.dart';
 
 import 'auth_controller.dart';
 import 'native_login_layout.dart';
@@ -109,53 +109,53 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _contact() async {
-    final approved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder:
-          (context) => PopScope(
-            canPop: false,
-            child: AlertDialog(
-              content: const Text(
-                'Do you want to send an email to info@techterrain-it.com ?',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('No'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Yes'),
-                ),
-              ],
-            ),
-          ),
-    );
-    if (approved != true || !mounted) return;
-    const body =
-        'Please fill out the field to create your user id.\n\n'
-        'Center/Hospital Name: \nCenter/Hospital Address: \nUser Name: \n'
-        'User Mobile No: \nUser Designation: \nUser Mail: \nUser Code(If any): ';
-    final uri = Uri(
-      scheme: 'mailto',
-      path: 'info@techterrain-it.com',
-      query:
-          'subject=${Uri.encodeComponent('New Account Creation Request From DocDiary')}'
-          '&body=${Uri.encodeComponent(body)}',
-    );
-    try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && mounted) {
-        _toasts.show(context, 'There is no email app found.');
-      }
-    } catch (_) {
-      if (mounted) {
-        _toasts.show(context, 'There is no email app found.');
-      }
-    }
-  }
+  // Future<void> _contact() async {
+  //   final approved = await showDialog<bool>(
+  //     context: context,
+  //     barrierDismissible: false,
+  //     builder:
+  //         (context) => PopScope(
+  //           canPop: false,
+  //           child: AlertDialog(
+  //             content: const Text(
+  //               'Do you want to send an email to info@techterrain-it.com ?',
+  //             ),
+  //             actions: [
+  //               TextButton(
+  //                 onPressed: () => Navigator.pop(context, false),
+  //                 child: const Text('No'),
+  //               ),
+  //               TextButton(
+  //                 onPressed: () => Navigator.pop(context, true),
+  //                 child: const Text('Yes'),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //   );
+  //   if (approved != true || !mounted) return;
+  //   const body =
+  //       'Please fill out the field to create your user id.\n\n'
+  //       'Center/Hospital Name: \nCenter/Hospital Address: \nUser Name: \n'
+  //       'User Mobile No: \nUser Designation: \nUser Mail: \nUser Code(If any): ';
+  //   final uri = Uri(
+  //     scheme: 'mailto',
+  //     path: 'info@techterrain-it.com',
+  //     query:
+  //         'subject=${Uri.encodeComponent('New Account Creation Request From DocDiary')}'
+  //         '&body=${Uri.encodeComponent(body)}',
+  //   );
+  //   try {
+  //     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  //     if (!opened && mounted) {
+  //       _toasts.show(context, 'There is no email app found.');
+  //     }
+  //   } catch (_) {
+  //     if (mounted) {
+  //       _toasts.show(context, 'There is no email app found.');
+  //     }
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
       onTogglePassword: () => setState(() => _hidePassword = !_hidePassword),
       onDone: () => FocusScope.of(context).unfocus(),
       onSubmit: () => unawaited(_submit()),
-      onContact: () => unawaited(_contact()),
+      // onContact: () => unawaited(_contact()),
     );
   }
 }

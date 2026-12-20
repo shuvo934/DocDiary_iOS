@@ -66,10 +66,17 @@ class DoctorAppointmentFeatures {
     : history = profile.value('pat_app_history') == '1',
       upcomingHistory = profile.value('upcoming_pat_history') == '1',
       needAvail = profile.value('is_need_avail') == '1',
+      normalPrescription = profile.normalPrescriptionEnabled,
+      progress = profile.progressEnabled,
       dynamicPrescription =
           profile.value('presc_active') == '1' &&
           profile.value('can_prescribe') == '1';
-  final bool history, upcomingHistory, needAvail, dynamicPrescription;
+  final bool history,
+      upcomingHistory,
+      needAvail,
+      normalPrescription,
+      progress,
+      dynamicPrescription;
 }
 
 enum DoctorAppointmentAction {
@@ -223,7 +230,8 @@ class DoctorAppointmentPresentation {
     return today ? null : 'Not Availed';
   }
 
-  bool get showProgress => booked && ((timed && past && today) || hasProgress);
+  bool get showProgress =>
+      features.progress && booked && ((timed && past && today) || hasProgress);
   String get progressLabel =>
       past && today && (!hasProgress || !progressChecked)
           ? 'ADD PROGRESS'
@@ -231,6 +239,7 @@ class DoctorAppointmentPresentation {
   bool get showPrescription =>
       booked &&
       timed &&
+      (features.dynamicPrescription || features.normalPrescription) &&
       (!features.dynamicPrescription || today || row.value('rvm') != '0');
   String get prescriptionLabel =>
       features.dynamicPrescription

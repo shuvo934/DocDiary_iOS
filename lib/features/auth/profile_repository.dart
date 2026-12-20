@@ -17,6 +17,14 @@ class AccountProfile {
       nativeText(values[key], fallback);
   String get doctorId => value('doc_id');
   bool get isDoctor => role == AccountRole.doctor;
+
+  // getDocData controls doctor features. getAdminData keeps its existing access.
+  // Only an explicit 1 enables a feature; missing/null flags remain disabled.
+  bool get normalPrescriptionEnabled =>
+      !isDoctor || value('normal_presc_active').trim() == '1';
+  bool get progressEnabled =>
+      !isDoctor || value('progress_active').trim() == '1';
+
   String get displayName {
     if (isDoctor) {
       final name = value('doc_name');

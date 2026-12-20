@@ -30,7 +30,7 @@ class NativeLoginLayout extends StatelessWidget {
     required this.onTogglePassword,
     required this.onDone,
     required this.onSubmit,
-    required this.onContact,
+    // required this.onContact,
   });
 
   final TextEditingController mobile;
@@ -41,7 +41,7 @@ class NativeLoginLayout extends StatelessWidget {
   final VoidCallback onTogglePassword;
   final VoidCallback onDone;
   final VoidCallback onSubmit;
-  final VoidCallback onContact;
+  // final VoidCallback onContact;
 
   TextStyle _text(
     String family,
@@ -370,34 +370,35 @@ class NativeLoginLayout extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  "Don't have an account?",
+                                  "Accounts are provided by your healthcare center.",
                                   textAlign: TextAlign.center,
                                   style: _text(
                                     'Poppins',
-                                    10 * sdp,
+                                    9 * sdp,
                                     weight: FontWeight.w500,
+                                    color: DocColors.muted,
                                   ),
                                 ),
-                                InkWell(
-                                  key: const Key('contact_here'),
-                                  onTap: onContact,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: 5,
-                                      bottom: 15,
-                                    ),
-                                    child: Text(
-                                      'Contact Here',
-                                      textAlign: TextAlign.center,
-                                      style: _text(
-                                        'Poppins',
-                                        11 * sdp,
-                                        color: DocColors.primary,
-                                        weight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                // InkWell(
+                                //   key: const Key('contact_here'),
+                                //   onTap: onContact,
+                                //   child: Padding(
+                                //     padding: const EdgeInsets.only(
+                                //       top: 5,
+                                //       bottom: 15,
+                                //     ),
+                                //     child: Text(
+                                //       'Contact Here',
+                                //       textAlign: TextAlign.center,
+                                //       style: _text(
+                                //         'Poppins',
+                                //         11 * sdp,
+                                //         color: DocColors.primary,
+                                //         weight: FontWeight.bold,
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
                                 // const Center(child: PrivacyPolicyLink()),
                               ],
                             ),
